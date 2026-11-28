@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sign in</title>
+<title>IPD Match Access | Sign in</title>
+<meta name="theme-color" content="#0b1821">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -106,6 +107,132 @@
     .card{padding:32px 24px}
   }
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+  :root{
+    --ink:#0b1821; --ink-2:#142c37; --teal:#40c69a; --teal-dark:#26a77d;
+    --paper:#f4f6f6; --card:#fff; --line:#dce4e5; --text:#12232c; --muted:#718088;
+    --danger:#b3261e; --danger-bg:#fdecea; --ok:#176b3a;
+    --font:'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+  }
+  html,body{min-height:100%;height:auto}
+  body{
+    min-height:100vh;
+    grid-template-columns:minmax(0,1.08fr) minmax(440px,.92fr);
+    background:var(--paper);
+  }
+  .brand{
+    isolation:isolate;
+    min-height:100vh;
+    padding:clamp(32px,5vw,76px);
+    background:
+      radial-gradient(ellipse at 18% 83%,rgba(64,198,154,.16),transparent 38%),
+      linear-gradient(145deg,#0b1821 0%,#102631 55%,#183842 100%);
+  }
+  .brand::before{
+    width:min(68vw,760px);height:min(68vw,760px);
+    right:-36%;bottom:-27%;
+    border-color:rgba(255,255,255,.08);
+  }
+  .brand::after{
+    width:min(48vw,540px);height:min(48vw,540px);
+    right:-25%;bottom:-18%;
+    border-color:rgba(64,198,154,.2);
+  }
+  .logo{position:relative;z-index:1;gap:14px;font-size:.88rem;letter-spacing:.11em}
+  .logo-mark{
+    width:46px;height:46px;border-radius:14px;
+    background:linear-gradient(145deg,#57d9aa,#24a77a);
+    box-shadow:0 10px 24px rgba(25,175,125,.22);
+  }
+  .logo-mark svg{width:23px;height:23px}
+  .brand .copy{width:min(100%,600px);margin:auto 0;z-index:1}
+  .brand h1{
+    max-width:13ch;font-size:clamp(2.6rem,5vw,4.55rem);
+    line-height:1.04;letter-spacing:-.055em;font-weight:700;
+  }
+  .brand h1 span{color:#74e0b7}
+  .brand p{margin-top:22px;max-width:44ch;color:#b5c5c9;font-size:1rem;line-height:1.8}
+  .brand small{z-index:1;color:#9eafb4;font-size:.78rem;letter-spacing:.04em}
+  .eyebrow{
+    display:flex;align-items:center;gap:9px;margin-bottom:22px;
+    color:#9cb6b6;font-size:.7rem;font-weight:800;letter-spacing:.17em;text-transform:uppercase;
+  }
+  .eyebrow-dot{width:7px;height:7px;border-radius:50%;background:#57d9aa;box-shadow:0 0 0 5px rgba(87,217,170,.12)}
+  .match-visual{
+    max-width:500px;margin-top:42px;padding:17px 18px 13px;
+    border:1px solid rgba(255,255,255,.13);border-radius:18px;
+    background:linear-gradient(135deg,rgba(255,255,255,.08),rgba(255,255,255,.025));
+    box-shadow:0 20px 55px rgba(0,0,0,.16);backdrop-filter:blur(8px);
+  }
+  .visual-head,.visual-foot{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .visual-head{color:#d5e0e0;font-size:.67rem;font-weight:700;letter-spacing:.1em}
+  .visual-status{display:flex;align-items:center;gap:7px;color:#a6c4bd;font-size:.61rem}
+  .visual-status i{width:6px;height:6px;border-radius:50%;background:#57d9aa}
+  .pitch{display:block;width:100%;height:auto;margin:15px 0 10px}
+  .visual-foot{padding-top:12px;border-top:1px solid rgba(255,255,255,.1);color:#92a7aa;font-size:.61rem;letter-spacing:.1em}
+  .panel{padding:clamp(24px,5vw,72px);background:linear-gradient(145deg,#f8f9f8,#eff3f2)}
+  .card{
+    max-width:460px;padding:clamp(30px,4vw,48px);
+    border:1px solid rgba(15,38,47,.07);border-radius:22px;
+    box-shadow:0 24px 70px rgba(19,43,51,.1),0 3px 10px rgba(19,43,51,.035);
+  }
+  .card-kicker{margin-bottom:13px;color:var(--teal-dark);font-size:.7rem;font-weight:800;letter-spacing:.15em;text-transform:uppercase}
+  .card h2{font-size:clamp(1.8rem,3vw,2.2rem);line-height:1.15;letter-spacing:-.045em}
+  .sub{margin-top:12px;color:var(--muted);font-size:.94rem;line-height:1.7}
+  form{margin-top:32px}
+  label{margin-bottom:10px;color:#344750;font-size:.84rem;font-weight:700}
+  .field .icon{left:16px;width:19px;height:19px;color:#85949a}
+  input[type=password],input[type=text]{
+    height:56px;padding:0 52px 0 48px;border:1px solid #d6e0e1;border-radius:12px;
+    background:#fbfcfc;font-size:.96rem;letter-spacing:.02em;
+  }
+  input:hover{border-color:#b8c8c9}
+  input:focus{border-color:var(--teal-dark);box-shadow:0 0 0 4px rgba(64,198,154,.15)}
+  input[aria-invalid=true]{border-color:var(--danger);box-shadow:0 0 0 4px rgba(179,38,30,.1)}
+  .toggle{right:7px;width:40px;height:40px;color:#73848a}
+  .toggle:hover{background:#edf4f2;color:#1c5f4d}
+  .btn{min-height:52px;border-radius:12px;font-size:.92rem;font-weight:800}
+  .btn-primary{
+    margin-top:18px;background:linear-gradient(135deg,#29b987,#178864);
+    box-shadow:0 9px 18px rgba(28,153,112,.18);
+  }
+  .btn-primary:hover{background:linear-gradient(135deg,#24aa7b,#147657);transform:translateY(-1px)}
+  .btn-primary[disabled]{transform:none}
+  .btn-secondary{color:#243943;border:1px solid #dce5e5;background:#fff}
+  .btn-secondary:hover{border-color:#a9c5bc;background:#f7fbf9}
+  .divider{gap:12px;margin:22px 0;color:#849197;font-size:.76rem}
+  .divider::before,.divider::after{background:#e5ebea}
+  .btn-contact{margin-top:10px}
+  .error{border:1px solid #f5d0cc;border-radius:10px}
+  .toast{bottom:22px;border:1px solid rgba(255,255,255,.12);border-radius:14px}
+  .toast svg{color:#74e0b7}
+  dialog{border-radius:18px}
+  .dlg{padding:32px 28px 28px}
+  .opt{border-radius:12px}
+  .opt:hover{border-color:var(--teal-dark);background:#f7fbf9}
+  .toggle:focus-visible,.btn:focus-visible,.link:focus-visible,.opt:focus-visible,.dlg-close:focus-visible{
+    outline:3px solid rgba(38,167,125,.45);outline-offset:3px;
+  }
+  @media(max-width:860px){
+    body{grid-template-columns:1fr}
+    .brand{min-height:auto;padding:26px 26px 72px}
+    .brand .copy{margin:54px 0 0}
+    .brand h1{max-width:14ch;font-size:clamp(2.3rem,9vw,3.4rem)}
+    .brand p{display:block;margin-top:14px;font-size:.9rem}
+    .brand small{display:none}
+    .match-visual{display:none}
+    .panel{position:relative;align-items:flex-start;padding:0 18px 36px;background:transparent}
+    .card{max-width:520px;margin:-42px auto 0;padding:30px 26px;border-radius:18px}
+  }
+  @media(max-width:420px){
+    .logo{font-size:.72rem}
+    .logo-mark{width:40px;height:40px;border-radius:12px}
+    .brand{padding-right:22px;padding-left:22px}
+    .card{padding:27px 22px}
+  }
+  @media(prefers-reduced-motion:reduce){
+    *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
+  }
 </style>
 </head>
 <body>
@@ -115,25 +242,47 @@
     <span class="logo-mark" aria-hidden="true">
       <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg>
     </span>
-    <span>IPD FIXED MATCH SOURCE</span>
+    <span>IPD MATCH ACCESS</span>
   </div>
   <div class="copy">
-    <h1>Secure access for authorized users.</h1>
-    <p>Enter the authorization code issued to you by the Admin to continue to your football match tickets.</p>
+    <div class="eyebrow"><span class="eyebrow-dot"></span> Private member portal</div>
+    <h1>Stay close to <span>the game.</span></h1>
+    <p>A private space for match updates and member access. Sign in with the authorization code provided by your admin.</p>
+    <div class="match-visual" aria-hidden="true">
+      <div class="visual-head">
+        <span>THE MATCH, IN FOCUS</span>
+        <span class="visual-status"><i></i> MEMBER ACCESS</span>
+      </div>
+      <svg class="pitch" viewBox="0 0 520 230" fill="none">
+        <rect x="1" y="1" width="518" height="228" rx="12" stroke="rgba(210,240,229,.32)" stroke-width="2"/>
+        <path d="M260 2v226M2 115h100m316 0h100" stroke="rgba(210,240,229,.28)" stroke-width="2"/>
+        <circle cx="260" cy="115" r="52" stroke="rgba(210,240,229,.28)" stroke-width="2"/>
+        <circle cx="260" cy="115" r="4" fill="#74e0b7"/>
+        <path d="M2 57h62v116H2m516-116h-62v116h62" stroke="rgba(210,240,229,.28)" stroke-width="2"/>
+        <path d="M64 82h27v66H64m392-66h-27v66h27" stroke="rgba(210,240,229,.22)" stroke-width="2"/>
+        <circle cx="162" cy="76" r="6" fill="#74e0b7"/>
+        <circle cx="208" cy="151" r="6" fill="#74e0b7"/>
+        <circle cx="326" cy="73" r="6" fill="#d9e7e2"/>
+        <circle cx="366" cy="151" r="6" fill="#d9e7e2"/>
+        <path d="m162 76 46 75 52-36 66-42 40 78" stroke="rgba(116,224,183,.55)" stroke-width="2" stroke-dasharray="5 7"/>
+      </svg>
+      <div class="visual-foot"><span>IPD / MEMBER NETWORK</span><span>ACCESS 01 — 03</span></div>
+    </div>
   </div>
-  <small>&copy; <span id="year"></span> IPD FIXED MATCH SOURCE... Your winning is guaranteed.</small>
+  <small>&copy; <span id="year"></span> IPD Match Access · Secure member portal</small>
 </aside>
 
 <main class="panel">
   <div class="card">
-    <h2>IPD FIXED MATCH SOURCE</h2>
-    <p class="sub">Input your authorization code to access today vip tickets.</p>
+    <div class="card-kicker">Member sign in</div>
+    <h2>Welcome back</h2>
+    <p class="sub">Enter your authorization code to continue to your member area.</p>
 
     <form id="loginForm" novalidate>
       <label for="code">Authorization code</label>
       <div class="field">
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>
-        <input id="code" name="code" type="password" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" placeholder="Enter your code" aria-describedby="err" required autofocus>
+        <input id="code" name="code" type="password" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" placeholder="Enter your access code" aria-describedby="err" required autofocus>
         <button type="button" class="toggle" id="toggle" aria-label="Show code" aria-pressed="false">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
         </button>
@@ -145,9 +294,9 @@
       </button>
     </form>
 
-    <div class="divider">New here?</div>
-    <button type="button" class="btn btn-secondary" id="createBtn">Create new account</button>
-    <button type="button" class="btn btn-secondary btn-contact" id="contactBtn">Contact Fixed Admin</button>
+    <div class="divider">New to IPD?</div>
+    <button type="button" class="btn btn-secondary" id="createBtn">Request an access code</button>
+    <button type="button" class="btn btn-secondary btn-contact" id="contactBtn">Contact the admin</button>
   </div>
 </main>
 
