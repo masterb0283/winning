@@ -2,16 +2,14 @@ const express = require('express');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const codes = require('./storage');
 
 const PORT = process.env.PORT || 3000;
 const ADMIN_USER = process.env.ADMIN_USER || 'admin';
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
-if (!ADMIN_PASSWORD) { console.error('Set the ADMIN_PASSWORD environment variable first.'); process.exit(1); }
 
-const DB = path.join(process.env.DATA_DIR || __dirname, 'codes.json');
 const PUBLIC = path.join(__dirname, 'public');
-const load = () => { try { return JSON.parse(fs.readFileSync(DB, 'utf8')); } catch { return []; } };
-const save = d => { fs.writeFileSync(DB + '.tmp', JSON.stringify(d, null, 2)); fs.renameSync(DB + '.tmp', DB); };
+const PAGES = path.join(__dirname, 'pages');
 const norm = s => String(s || '').trim().toUpperCase();
 const clientIp = req => String(req.ip || '').replace('::ffff:', '');
 function describe(ua = '') {
@@ -28,21 +26,26 @@ app.disable('x-powered-by');
 app.set('trust proxy', 1);
 app.use(express.json());
 
+const asyncRoute = handler => (req, res, next) => {
+  Promise.resolve(handler(req, res, next)).catch(next);
+};
+
 // ---- helpers ----
 function getToken(req) {
   const m = (req.headers.cookie || '').match(/(?:^|;\s*)session=([a-f0-9]{64})/);
   return m ? m[1] : null;
 }
-function sessionRecord(req) {
+async function sessionRecord(req) {
   const t = getToken(req);
   if (!t) return null;
-  return load().find(r => r.active && r.token === t) || null;
+  return (await codes.list()).find(r => r.active && r.token === t) || null;
 }
-function requireSession(req, res, next) {
-  if (sessionRecord(req)) { res.set('Cache-Control', 'no-store'); return next(); }
+const requireSession = asyncRoute(async (req, res, next) => {
+  if (await sessionRecord(req)) { res.set('Cache-Control', 'no-store'); return next(); }
   res.redirect('/');
-}
+});
 function requireAdmin(req, res, next) {
+  if (!ADMIN_PASSWORD) return res.status(503).send('Admin access is not configured.');
   const h = req.headers.authorization || '';
   const [u, p] = Buffer.from(h.split(' ')[1] || '', 'base64').toString().split(/:(.*)/s);
   const ok = crypto.timingSafeEqual(sha(u || ''), sha(ADMIN_USER)) & crypto.timingSafeEqual(sha(p || ''), sha(ADMIN_PASSWORD));
@@ -60,19 +63,17 @@ function limiter(req, res, next) {
   if (h.n > 20) return res.status(429).json({ error: 'Too many attempts. Try again in a few minutes.' });
   next();
 }
-
 // ---- public API ----
-app.post('/api/login', limiter, (req, res) => {
+app.post('/api/login', limiter, asyncRoute(async (req, res) => {
   const code = norm(req.body.code);
   const deviceId = String(req.body.deviceId || '').slice(0, 100);
   if (!code || !deviceId) return res.status(400).json({ error: 'Enter your authorization code to continue.' });
 
-  const db = load();
-  const rec = db.find(r => r.code === code);
+  const rec = await codes.find(code);
   if (!rec || !rec.active) return res.status(401).json({ error: 'That code is not valid. Check it and try again, or contact your admin.' });
   if (rec.deviceId && rec.deviceId !== deviceId) {
     rec.lastBlocked = { ip: clientIp(req), device: describe(req.headers['user-agent']), at: new Date().toISOString() };
-    save(db);
+    await codes.save(rec);
     return res.status(403).json({ error: 'This code is already in use on another device. Contact your admin to reset it.' });
   }
 
@@ -84,36 +85,37 @@ app.post('/api/login', limiter, (req, res) => {
   rec.lastIp = ip;
   rec.device = describe(req.headers['user-agent']);
   rec.loginCount = (rec.loginCount || 0) + 1;
-  save(db);
+  if (!await codes.save(rec)) return res.status(401).json({ error: 'That authorization code is no longer available. Try again.' });
   res.set('Set-Cookie', `session=${rec.token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${60 * 60 * 24 * 30}${process.env.NODE_ENV === 'production' ? '; Secure' : ''}`);
   res.json({ ok: true });
-});
+}));
 
-app.get('/api/session', (req, res) => res.json({ ok: !!sessionRecord(req) }));
-app.post('/api/logout', (req, res) => {
+app.get('/api/session', asyncRoute(async (req, res) => res.json({ ok: !!await sessionRecord(req) })));
+app.post('/api/logout', asyncRoute(async (req, res) => {
   const t = getToken(req);
-  if (t) { const db = load(); const r = db.find(x => x.token === t); if (r) { r.token = null; save(db); } }
+  if (t) {
+    const rec = (await codes.list()).find(item => item.token === t);
+    if (rec) { rec.token = null; await codes.save(rec); }
+  }
   res.set('Set-Cookie', 'session=; Path=/; Max-Age=0').json({ ok: true });
-});
+}));
 
 // ---- admin API ----
 app.use('/api/admin', requireAdmin);
 const safe = r => ({ code: r.code, name: r.name, active: r.active, deviceBound: !!r.deviceId, lastLogin: r.lastLogin || null, created: r.created, firstIp: r.firstIp || null, lastIp: r.lastIp || null, device: r.device || null, loginCount: r.loginCount || 0, lastBlocked: r.lastBlocked || null });
 
-app.get('/api/admin/codes', (req, res) => res.json(load().map(safe)));
+app.get('/api/admin/codes', asyncRoute(async (req, res) => res.json((await codes.list()).map(safe))));
 
-app.post('/api/admin/codes', (req, res) => {
-  const db = load();
+app.post('/api/admin/codes', asyncRoute(async (req, res) => {
   const code = norm(req.body.code) || newCode();
-  if (db.some(r => r.code === code)) return res.status(409).json({ error: 'That code already exists.' });
-  db.push({ code, name: String(req.body.name || '').slice(0, 80), active: true, deviceId: null, token: null, created: new Date().toISOString() });
-  save(db);
+  const record = { code, name: String(req.body.name || '').slice(0, 80), active: true, deviceId: null, token: null, created: new Date().toISOString() };
+  if (!await codes.create(record)) return res.status(409).json({ error: 'That code already exists.' });
   res.json({ ok: true, code });
-});
+}));
 
-app.patch('/api/admin/codes/:code', (req, res) => {
-  const db = load();
-  const rec = db.find(r => r.code === norm(req.params.code));
+app.patch('/api/admin/codes/:code', asyncRoute(async (req, res) => {
+  const oldCode = norm(req.params.code);
+  const rec = await codes.find(oldCode);
   if (!rec) return res.status(404).json({ error: 'Code not found.' });
   const b = req.body;
   if (typeof b.name === 'string') rec.name = b.name.slice(0, 80);
@@ -121,27 +123,27 @@ app.patch('/api/admin/codes/:code', (req, res) => {
   if (b.resetDevice) clearUsage(rec);
   if (b.newCode) {
     const nc = norm(b.newCode);
-    if (db.some(r => r.code === nc && r !== rec)) return res.status(409).json({ error: 'That code already exists.' });
-    rec.code = nc; clearUsage(rec); // new code starts fresh
+    if (await codes.find(nc)) return res.status(409).json({ error: 'That code already exists.' });
+    rec.code = nc; clearUsage(rec);
   }
-  save(db);
+  if (!await codes.save(rec, oldCode)) return res.status(409).json({ error: 'That code already exists.' });
   res.json({ ok: true });
-});
+}));
 
-app.delete('/api/admin/codes/:code', (req, res) => {
-  save(load().filter(r => r.code !== norm(req.params.code)));
+app.delete('/api/admin/codes/:code', asyncRoute(async (req, res) => {
+  await codes.remove(norm(req.params.code));
   res.json({ ok: true });
-});
+}));
 
 // ---- pages ----
-app.get('/admin.html', requireAdmin, (req, res) => res.sendFile(path.join(PUBLIC, 'admin.html')));
+app.get('/admin.html', requireAdmin, (req, res) => sendPage(res, path.join(PAGES, 'admin.html'), false));
 // Small script added to every protected page: checks every 5 seconds (and when the
 // tab is reopened) that the code is still active, and signs the user out if not.
 const GUARD = "<script>(function(){function c(){fetch('/api/session',{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){if(!d.ok)location.replace('/')}).catch(function(){})}setInterval(c,5000);document.addEventListener('visibilitychange',function(){if(!document.hidden)c()});})();</script>";
-function sendPage(res, file) {
+function sendPage(res, file, guard = true) {
   fs.readFile(file, 'utf8', (e, html) => {
     if (e) return res.status(404).send('Not found');
-    html = /<\/body>/i.test(html) ? html.replace(/<\/body>/i, () => GUARD + '</body>') : html + GUARD;
+    if (guard) html = /<\/body>/i.test(html) ? html.replace(/<\/body>/i, () => GUARD + '</body>') : html + GUARD;
     res.set('Cache-Control', 'no-store').type('html').send(html);
   });
 }
@@ -149,21 +151,26 @@ app.get('/', (req, res) => res.sendFile(path.join(PUBLIC, 'index.html')));
 // Everything else (every page, image, script, stylesheet) needs a signed-in session.
 // Only the login page itself is open to visitors.
 const OPEN = new Set(['/', '/index.html', '/favicon.ico']);
-app.use((req, res, next) => {
+app.use(asyncRoute(async (req, res, next) => {
   if (OPEN.has(req.path)) return next();
-  if (sessionRecord(req)) {
+  if (await sessionRecord(req)) {
     res.set('Cache-Control', 'no-store');
     if (/\.html?$/i.test(req.path)) {
       let file;
-      try { file = path.join(PUBLIC, decodeURIComponent(req.path)); } catch { return res.status(400).end(); }
-      if (file.startsWith(PUBLIC + path.sep) && fs.existsSync(file)) return sendPage(res, file);
+      try { file = path.join(PAGES, decodeURIComponent(req.path)); } catch { return res.status(400).end(); }
+      if (file.startsWith(PAGES + path.sep) && fs.existsSync(file)) return sendPage(res, file);
     }
     return next();
   }
   if (req.accepts('html')) return res.redirect('/');
   res.status(401).end();
-});
+}));
 app.use(express.static(PUBLIC, { index: false, dotfiles: 'deny' }));
+app.use((err, req, res, next) => {
+  console.error(err);
+  if (res.headersSent) return next(err);
+  res.status(500).json({ error: 'An unexpected server error occurred.' });
+});
 
 if (require.main === module) {
   app.listen(PORT, () => console.log(`Running on http://localhost:${PORT}  (admin: /admin.html)`));
