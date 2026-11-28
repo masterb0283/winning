@@ -2,377 +2,234 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#edf2f0">
-    <title>IPD Match Access | Welcome</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VIP Fixed Matches — Welcome</title>
     <style>
-        :root {
-            color-scheme: light;
-            --page: #edf2f0;
-            --ink: #10232c;
-            --muted: #64757b;
-            --line: #e0e8e5;
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
         }
-
-        * { box-sizing: border-box; }
 
         body {
-            min-height: 100vh;
-            display: grid;
-            place-items: center;
-            margin: 0;
-            padding: 32px;
-            color: var(--ink);
-            background:
-                radial-gradient(circle at 8% 12%, rgba(46, 174, 127, .08), transparent 25rem),
-                var(--page);
-            font-family: Manrope, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            font-family: 'Arial', sans-serif;
+            background-color: #0a0a0a;
         }
 
-        .welcome-shell {
-            display: grid;
-            grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
-            width: min(1200px, 100%);
-            min-height: min(720px, calc(100vh - 64px));
-            overflow: hidden;
-            border: 1px solid rgba(16, 35, 44, .08);
-            border-radius: 28px;
-            background: #fff;
-            box-shadow: 0 32px 90px rgba(24, 49, 56, .14);
-        }
-
-        .visual-panel {
+        /* ===== BANNER ===== */
+        .banner {
             position: relative;
-            display: flex;
-            min-height: 620px;
-            align-items: flex-end;
+            width: 100%;
+            min-height: 100vh;
+            background: linear-gradient(to right, #0a0a0a 40%, rgba(10, 10, 10, 0.2) 100%),
+                        url('./messi.jpg') no-repeat center center;
+            background-size: cover;
+            background-position: center;
             overflow: hidden;
-            padding: 42px;
-            color: #fff;
-            background: #10232c;
+            display: flex;
+            align-items: center;
+            justify-content: center;   /* Centers content horizontally on all screens */
         }
 
-        .visual-panel > img {
+        /* Dark overlay for text readability */
+        .banner::before {
+            content: '';
             position: absolute;
-            inset: 0;
+            top: 0;
+            left: 0;
             width: 100%;
             height: 100%;
-            object-fit: cover;
-            object-position: 52% center;
-            opacity: .76;
-        }
-
-        .visual-panel::after {
-            position: absolute;
-            inset: 0;
-            background:
-                linear-gradient(180deg, rgba(7, 18, 24, .12) 15%, rgba(7, 18, 24, .83) 100%),
-                linear-gradient(135deg, rgba(13, 35, 43, .22), transparent 65%);
-            content: "";
-        }
-
-        .visual-top,
-        .visual-bottom {
-            position: absolute;
+            background: radial-gradient(circle at center, 
+                        rgba(0,0,0,0.55) 0%, 
+                        rgba(0,0,0,0.85) 100%);
             z-index: 1;
-            right: 34px;
-            left: 34px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
         }
 
-        .visual-top { top: 34px; }
-        .visual-bottom { bottom: 34px; }
-
-        .brand-lockup {
-            display: flex;
-            align-items: center;
-            gap: 11px;
-            font-size: .76rem;
-            font-weight: 800;
-            letter-spacing: .12em;
-        }
-
-        .brand-monogram {
-            display: grid;
-            width: 38px;
-            height: 38px;
-            place-items: center;
-            border: 1px solid rgba(255,255,255,.32);
-            border-radius: 12px;
-            background: rgba(255,255,255,.13);
-            font-size: .72rem;
-            letter-spacing: .04em;
-            backdrop-filter: blur(8px);
-        }
-
-        .visual-label,
-        .visual-bottom {
-            color: rgba(255,255,255,.76);
-            font-size: .64rem;
-            font-weight: 700;
-            letter-spacing: .13em;
-            text-transform: uppercase;
-        }
-
-        .visual-copy {
+        /* ===== CONTENT ===== */
+        .content {
             position: relative;
-            z-index: 1;
-            max-width: 420px;
-        }
-
-        .visual-copy p {
-            max-width: 34ch;
-            margin: 12px 0 0;
-            color: rgba(255,255,255,.78);
-            font-size: .96rem;
-            line-height: 1.75;
-        }
-
-        .visual-copy h2 {
-            margin: 0;
-            font-size: clamp(2rem, 3.2vw, 3rem);
-            font-weight: 700;
-            letter-spacing: -.045em;
-            line-height: 1.08;
-        }
-
-        .visual-copy h2 span { color: #83e0b8; }
-
-        .content-panel {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: clamp(36px, 6vw, 82px);
-        }
-
-        .content-inner { width: min(100%, 500px); }
-
-        .section-label {
-            margin-bottom: 16px;
-            color: #258d68;
-            font-size: .7rem;
-            font-weight: 800;
-            letter-spacing: .16em;
-            text-transform: uppercase;
-        }
-
-        .content-panel h1 {
-            margin: 0;
-            color: var(--ink);
-            font-size: clamp(2.2rem, 4vw, 3.4rem);
-            font-weight: 700;
-            letter-spacing: -.055em;
-            line-height: 1.08;
-        }
-
-        .intro {
-            margin: 18px 0 0;
-            color: var(--muted);
-            font-size: .98rem;
-            line-height: 1.75;
-        }
-
-        .member-features {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 10px;
-            margin: 30px 0;
-        }
-
-        .member-feature {
-            min-height: 108px;
-            padding: 16px 13px;
-            border: 1px solid var(--line);
-            border-radius: 14px;
-            background: #fbfcfc;
-        }
-
-        .feature-icon {
-            display: grid;
-            width: 31px;
-            height: 31px;
-            place-items: center;
-            border-radius: 10px;
-            background: #e7f6ef;
-            color: #21865f;
-        }
-
-        .feature-icon svg { width: 17px; height: 17px; }
-
-        .member-feature strong {
-            display: block;
-            margin-top: 12px;
-            color: #2c4148;
-            font-size: .76rem;
-            line-height: 1.35;
-        }
-
-        .notice {
-            display: flex;
-            align-items: flex-start;
-            gap: 11px;
-            margin-bottom: 26px;
-            padding: 14px 15px;
-            border: 1px solid #e6ece9;
-            border-radius: 12px;
-            background: #f7f9f8;
-            color: #65757a;
-            font-size: .78rem;
-            line-height: 1.6;
-        }
-
-        .notice svg {
-            width: 17px;
-            height: 17px;
-            flex: 0 0 17px;
-            margin-top: 1px;
-            color: #55816f;
-        }
-
-        .cta-button {
-            display: inline-flex;
-            min-height: 54px;
-            align-items: center;
-            justify-content: center;
-            gap: 12px;
-            padding: 0 23px;
-            border: 0;
-            border-radius: 12px;
-            background: #173a35;
-            box-shadow: 0 10px 24px rgba(23, 58, 53, .16);
+            z-index: 2;
+            padding: 40px 60px;
+            max-width: 780px;
+            width: 100%;
             color: #fff;
+            text-align: center;   /* Center text on all screens */
+        }
+
+        .welcome-tag {
+            display: inline-block;
+            background: rgba(76, 175, 80, 0.15);
+            color: #4CAF50;
+            border: 1px solid rgba(76, 175, 80, 0.35);
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 18px;
+        }
+
+        h1 {
+            font-size: clamp(2.2rem, 5.5vw, 4.5rem);
+            line-height: 1.05;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .highlight {
+            color: #4CAF50;
+            display: block;
+        }
+
+        .sub-headline {
+            font-size: clamp(1rem, 1.6vw, 1.2rem);
+            color: #e2e8f0;
+            margin-top: 18px;
+            margin-bottom: 24px;
+            line-height: 1.6;
+            font-weight: 400;
+            max-width: 620px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .sub-headline strong {
+            color: #4CAF50;
+            font-weight: 700;
+        }
+
+        .features {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px 24px;
+            margin-bottom: 32px;
+            justify-content: center;   /* Center feature items */
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.88rem;
+            color: #cbd5e1;
+            font-weight: 500;
+        }
+
+        .feature-item .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #4CAF50;
+            flex-shrink: 0;
+            box-shadow: 0 0 8px rgba(76, 175, 80, 0.8);
+        }
+
+        /* ===== BUTTON ===== */
+        .cta-button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 16px 34px;
+            font-size: 1rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            border-radius: 6px;
             cursor: pointer;
-            font: inherit;
-            font-size: .88rem;
-            font-weight: 800;
-            letter-spacing: .01em;
-            transition: background .2s ease, transform .2s ease, box-shadow .2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+            letter-spacing: 1.5px;
+            box-shadow: 0 8px 25px rgba(76, 175, 80, 0.35);
         }
 
         .cta-button:hover {
+            background-color: #45a049;
             transform: translateY(-2px);
-            background: #205249;
-            box-shadow: 0 14px 28px rgba(23, 58, 53, .22);
+            box-shadow: 0 12px 30px rgba(76, 175, 80, 0.5);
         }
 
         .cta-button svg {
-            width: 18px;
-            height: 18px;
-            fill: none;
-            stroke: currentColor;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-            stroke-width: 2;
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
         }
 
-        .cta-button:focus-visible {
-            outline: 3px solid rgba(46, 174, 127, .45);
-            outline-offset: 3px;
-        }
-
-        @media (max-width: 900px) {
-            body { display: block; padding: 0; }
-            .welcome-shell {
-                grid-template-columns: 1fr;
-                width: 100%;
+        /* ===== RESPONSIVE (Tablets & Phones) ===== */
+        @media (max-width: 768px) {
+            .banner {
                 min-height: 100vh;
-                border: 0;
-                border-radius: 0;
+                background-position: 70% center;
             }
-            .visual-panel {
-                min-height: 330px;
-                padding: 30px;
+
+            .content {
+                padding: 40px 25px;
+                max-width: 100%;
             }
-            .visual-top { top: 24px; }
-            .visual-bottom { bottom: 24px; }
-            .content-panel { padding: 42px 30px 50px; }
+
+            .cta-button {
+                width: 100%;
+                justify-content: center;
+            }
         }
 
-        @media (max-width: 520px) {
-            .visual-panel { min-height: 280px; padding: 24px; }
-            .visual-top,.visual-bottom { right: 22px; left: 22px; }
-            .visual-top { top: 20px; }
-            .visual-bottom { bottom: 20px; }
-            .brand-lockup { font-size: .68rem; }
-            .visual-copy h2 { font-size: 2rem; }
-            .visual-copy p { margin-top: 8px; font-size: .84rem; }
-            .content-panel { padding: 34px 22px 40px; }
-            .member-features { gap: 7px; margin: 24px 0; }
-            .member-feature { min-height: 100px; padding: 12px 9px; }
-            .member-feature strong { font-size: .69rem; }
-            .cta-button { width: 100%; }
-        }
+        /* Small phones */
+        @media (max-width: 480px) {
+            .banner {
+                min-height: 95vh;
+            }
 
-        @media (prefers-reduced-motion: reduce) {
-            *,*::before,*::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+            .sub-headline {
+                font-size: 0.95rem;
+            }
+
+            .feature-item {
+                font-size: 0.8rem;
+            }
         }
     </style>
 </head>
 <body>
-    <main class="welcome-shell">
-        <section class="visual-panel" aria-label="IPD member access">
-            <img src="/messi.jpg" alt="">
-            <div class="visual-top">
-                <div class="brand-lockup">
-                    <span class="brand-monogram">IPD</span>
-                    <span>IPD MATCH ACCESS</span>
-                </div>
-                <span class="visual-label">MEMBER AREA</span>
+
+    <div class="banner">
+        <div class="content">
+            <div class="welcome-tag">● 100% Verified Source</div>
+
+            <h1>
+                Welcome Dear
+                <span class="highlight">Customer</span>
+            </h1>
+
+            <p class="sub-headline">
+                Here we offer <strong>100% guaranteed games</strong> because this is the source of all
+                <strong>Verified Fixed Matches</strong>. Your winning is our priority — access today's
+                confirmed games and win big with total confidence.
+            </p>
+
+            <div class="features">
+                <div class="feature-item"><span class="dot"></span> Guaranteed Wins</div>
+                <div class="feature-item"><span class="dot"></span> Verified Fixed Matches</div>
+                <div class="feature-item"><span class="dot"></span> Instant Access</div>
+                <div class="feature-item"><span class="dot"></span> Trusted by Thousands</div>
             </div>
-            <div class="visual-copy">
-                <h2>For those who<br><span>follow the game.</span></h2>
-                <p>Match information and member resources, all in one place.</p>
-            </div>
-            <div class="visual-bottom"><span>MEMBER PORTAL</span><span>PRIVATE AREA</span></div>
-        </section>
 
-        <section class="content-panel">
-            <div class="content-inner">
-                <div class="section-label">Welcome to IPD</div>
-                <h1>Your match hub starts here.</h1>
-                <p class="intro">You are signed in. Explore the latest member updates and information, and make your own informed decisions.</p>
-
-                <div class="member-features" aria-label="Member area features">
-                    <div class="member-feature">
-                        <span class="feature-icon" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5m0 14h16M8 15l3-4 3 2 5-7"/></svg>
-                        </span>
-                        <strong>Match updates</strong>
-                    </div>
-                    <div class="member-feature">
-                        <span class="feature-icon" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20 6v5c0 5-3.4 8.3-8 10-4.6-1.7-8-5-8-10V6l8-3Z"/><path d="m9 12 2 2 4-4"/></svg>
-                        </span>
-                        <strong>Member resources</strong>
-                    </div>
-                    <div class="member-feature">
-                        <span class="feature-icon" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9h.01"/></svg>
-                        </span>
-                        <strong>Helpful context</strong>
-                    </div>
-                </div>
-
-                <div class="notice">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9h.01"/></svg>
-                    <span>Sports outcomes are uncertain. No result or return is guaranteed. Please make decisions responsibly.</span>
-                </div>
-
-                <button class="cta-button" id="ticketBtn">
-                    Explore member area
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-                </button>
-            </div>
-        </section>
-    </main>
+            <button class="cta-button" id="ticketBtn">
+                <svg viewBox="0 0 24 24">
+                    <path d="M22 10V6c0-1.11-.9-2-2-2H4c-1.1 0-1.99.89-1.99 2v4c1.1 0 1.99.9 1.99 2s-.89 2-2 2v4c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2v-4c-1.1 0-2-.9-2-2s.9-2 2-2zm-9 7.5h-2v-2h2v2zm0-4.5h-2v-2h2v2zm0-4.5h-2v-2h2v2z"/>
+                </svg>
+                Get Started Now
+            </button>
+        </div>
+    </div>
 
     <script>
         document.getElementById('ticketBtn').addEventListener('click', function() {
             window.location.href = 'home.html';
         });
     </script>
+
 </body>
 </html>
